@@ -121,16 +121,16 @@ function App() {
     </section>
     <div className="ticker"><div>CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b> CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b></div></div>
     <section className="section wrap collections" id="categories">
-      <div className="section-head"><div><div className="eyebrow">01 / EXPLORE THE CATEGORIES</div><h2>{t.find}<br/><em>{t.find2}</em></h2></div><p>Explore our collections and discover original objects, useful tools and engineered parts — designed to be made real.</p></div>
-      <div className="category-grid">{categories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>selectCategory(categories[i].title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
-        <span className="category-no">{c.number} / COLLECTION</span><span className="category-mark">{c.mark}</span><c.icon className="category-icon" size={24} strokeWidth={1.35}/>
+      <div className="section-head"><div><div className="eyebrow">01 / EXPLORE THE CATEGORIES</div><h2>{t.find}<br/><em>{t.find2}</em></h2></div><p>{t.catText}</p></div>
+      <div className="category-grid">{localCategories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>selectCategory(categories[i].title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
+        <span className="category-no">{c.number} / {t.collection}</span><span className="category-mark">{c.mark}</span><c.icon className="category-icon" size={24} strokeWidth={1.35}/>
         <span className="category-copy"><strong>{c.title}</strong><small>{c.sub}</small></span><span className="category-arrow"><ArrowUpRight size={18}/></span>
       </motion.button>)}</div>
     </section>
     <section className="marketplace-section" id="marketplace"><div className="wrap">
       <div className="section-head market-head"><div><div className="eyebrow">02 / THE MARKETPLACE · 3D MADE</div><h2>{t.market1}<br/><em>{t.market2}</em></h2></div><p>Concept designs and made-to-order pieces. Choose your material and finish, then send us an enquiry.</p></div>
-      <div className="market-toolbar"><div className="market-label"><span className="market-live"/><span>CURATED COLLECTION</span><small>{visibleProducts.length} DESIGNS</small></div><div className="market-categories">{categories.map(c=><button key={c.title} className={active===c.title?'selected':''} onClick={()=>setActive(c.title)}>{c.title}</button>)}</div></div>
-      <div className="market-title-row"><div><span className="eyebrow">COLLECTION / {activeCategory.number}</span><h3>{activeCategory.title}</h3></div><span className="market-count">0{visibleProducts.length} OBJECTS</span></div>
+      <div className="market-toolbar"><div className="market-label"><span className="market-live"/><span>CURATED COLLECTION</span><small>{visibleProducts.length} DESIGNS</small></div><div className="market-categories">{localCategories.map((c,i)=><button key={c.title} className={active===categories[i].title?"selected":""} onClick={()=>setActive(categories[i].title)}>{c.title}</button>)}</div></div>
+      <div className="market-title-row"><div><span className="eyebrow">COLLECTION / {activeCategory.number}</span><h3>{activeCategory.title}</h3></div><span className="market-count">0{visibleProducts.length} {t.objects}</span></div>
       <div className="market-grid">{visibleProducts.map((p,i)=><motion.article className="market-card" key={p.id} initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.07}}>
         <div className={'market-art tone-'+p.palette}><span className="product-index">JC / {String(p.id).padStart(3,'0')}</span><span className="product-badge">{p.category==='CAD Library'?'DIGITAL FILE':p.category==='Custom Printing'?'MADE TO ORDER':'3D PRINTED'}</span><ProductArtwork product={p}/><span className="art-caption">JASMIN OBJECT STUDY</span></div>
         <div className="market-card-body"><div className="market-product-heading"><div><h4>{p.name}</h4><p>{p.subtitle}</p></div><strong>{priceFor(p)} <small>DT</small></strong></div>
