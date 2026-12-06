@@ -95,12 +95,46 @@ function App() {
   const [active,setActive] = useState('Decoration Art')
   const [finish,setFinish] = useState<Record<number,string>>({})
   const [added,setAdded] = useState<number[]>([])
+  const [quoteProduct,setQuoteProduct] = useState<number>(1)
+  const [quoteQty,setQuoteQty] = useState<number>(1)
+  const [quoteFinish,setQuoteFinish] = useState('Brut')
+  const [customerOffer,setCustomerOffer] = useState('')
+  const [quoteResult,setQuoteResult] = useState<{unit:number;total:number;minUnit:number;margin:number;message:string;status:'none'|'accepted'|'counter'}|null>(null)
   const activeCategory = localCategories[categories.findIndex(c=>c.title===active)]
   const visibleProducts = useMemo(()=>products.filter(p=>p.category===active),[active])
   const priceFor=(p:Product)=>p.price+(finishes.find(f=>f.name===(finish[p.id]||'Brut'))?.extra||0)
   const selectCategory=(title:string)=>{setActive(title);document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth',block:'start'})}
-  const requestOrder=(p:Product)=>{setBag(old=>old.includes(p.name)?old:[...old,p.name]);setAdded(old=>old.includes(p.id)?old:[...old,p.id])}
-  const orderText=encodeURIComponent('Hello Jasmin Creations, I would like to enquire about:\n'+bag.map(name=>{const p=products.find(x=>x.name===name)!;return '- '+p.name+' | '+(finish[p.id]||'Brut')+' | '+priceFor(p)+' DT'}).join('\n'))
+  const requestOrder=(p:Product)=>{setQuoteProduct(p.id);setQuoteFinish(finish[p.id]||'Brut');document.getElementById('smart-quote')?.scrollIntoView({behavior:'smooth',block:'center'})}
+  const runSmartQuote=()=>{
+    const p=products.find(x=>x.id===quoteProduct)!;
+    const qty=Math.max(1,Math.min(500,Math.floor(Number(quoteQty)||1)));
+    const finishCost=quoteFinish==='Final'?7:quoteFinish==='Semi-lisse'?3:0;
+    // Internal production-cost estimate: material, energy, machine wear, finishing, labour and studio overhead.
+    // Existing catalogue prices calibrate a baseline 75% gross margin; detailed machine/material profiles can be configured later.
+    const materialAndProductionCost=p.price*0.25;
+    const unitCost=materialAndProductionCost+finishCost;
+    const margin=Math.max(70,75-Math.floor(qty/3));
+    const minUnit=unitCost/(1-margin/100);
+    const suggested=Math.ceil(minUnit*100)/100;
+    const offer=Number(customerOffer);
+    const validOffer=customerOffer.trim()!==''&&Number.isFinite(offer)&&offer>0;
+    const accepted=validOffer&&offer>=minUnit;
+    const unit=accepted?offer:suggested;
+    const message=accepted
+      ? ({en:'That works! Your proposed price is within our quantity-based offer range. Let’s confirm the details.',fr:'Votre proposition est acceptable ! Elle respecte notre marge selon la quantité. Confirmons les détails.',ar:'عرضك مناسب! السعر المقترح داخل حدود التخفيض حسب الكمية. خلّينا نثبتوا التفاصيل.'}[lang])
+      : validOffer
+      ? ({en:'You are close. I can offer the best price shown below for this quantity and finish. Adding 3 more pieces may unlock another 1% margin adjustment.',fr:'Vous êtes proche. Voici notre meilleure offre pour cette quantité et cette finition. 3 pièces supplémentaires peuvent débloquer 1 point de marge en plus.',ar:'قريب برشا! هذا أفضل سعر نجموا نقدموه للكمية والتشطيب هاذم. إضافة 3 قطع أخرى تنجم تنقصلك نقطة مئوية إضافية.'}[lang])
+      : ({en:'A fair price, calculated for your quantity and selected finish. Increase the quantity to unlock better batch pricing.',fr:'Un prix juste, calculé selon la quantité et la finition choisies. Augmentez la quantité pour profiter du tarif dégressif.',ar:'سعر محسوب حسب الكمية والتشطيب. زيد في الكمية باش تتحصل على سعر أفضل للدفعة.'}[lang]);
+    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,message,status:accepted?'accepted':validOffer?'counter':'none'});
+  }
+  const addQuoteToEnquiry=()=>{
+    const p=products.find(x=>x.id===quoteProduct)!;
+    if(!quoteResult)return;
+    const line=p.name+' | Qty: '+quoteQty+' | Finish: '+quoteFinish+' | Unit: '+quoteResult.unit.toFixed(2)+' DT | Total: '+quoteResult.total.toFixed(2)+' DT';
+    setBag(old=>old.includes(line)?old:[...old,line]);
+    setAdded(old=>old.includes(p.id)?old:[...old,p.id]);
+  }
+  const orderText=encodeURIComponent('Hello Jasmin Creations, I would like to enquire about:\\n'+bag.map(line=>'- '+line).join('\\n'))
   return <main dir={rtl?'rtl':'ltr'} className={rtl?'site-ar':''}>
     <div className="welcome-bar"><div className="welcome-left"><svg className="tn-flag" viewBox="0 0 60 40" role="img" aria-label="Flag of Tunisia"><rect width="60" height="40" rx="3" fill="#e70013"/><circle cx="30" cy="20" r="12" fill="white"/><circle cx="33" cy="20" r="7" fill="#e70013"/><path d="M34 13.5 L35.8 18.2 40.8 18.2 36.8 21.1 38.3 25.8 34 22.9 29.8 25.8 31.3 21.1 27.3 18.2 32.3 18.2Z" fill="white"/></svg><span>{t.welcome}</span></div><div className="language-switch">{(['en','fr','ar'] as Language[]).map(l=><button key={l} onClick={()=>setLang(l)} className={lang===l?'active':''}>{l==='en'?'EN':l==='fr'?'FR':'عربي'}</button>)}</div></div><div className="announcement"><span>{t.origin}</span><span>ART / DESIGN / ENGINEERING</span></div>
     <header className="nav wrap">
@@ -146,6 +180,18 @@ function App() {
           <button className={'market-add '+(added.includes(p.id)?'is-added':'')} onClick={()=>requestOrder(p)}>{added.includes(p.id)?<><Check size={14}/> Added to enquiry</>:<>Request this design <ArrowUpRight size={15}/></>}</button>
         </div>
       </motion.article>)}</div>
+      <section className="smart-quote" id="smart-quote">
+        <div className="quote-intro"><span className="eyebrow">SMART QUOTE / LIVE NEGOTIATION</span><h3>{lang==='ar'?'سعّر طلبك وتفاوض معنا':lang==='fr'?'Votre devis, votre quantité.':'Build your quote.'}<br/><em>{lang==='ar'?'السعر يتحسّب بذكاء.':lang==='fr'?'Un prix juste, calculé intelligemment.':'A smarter way to price.'}</em></h3><p>{lang==='ar'?'اختار المنتج والكمية والتشطيب، واقترح السعر اللي يناسبك. المحرك يحسب أفضل عرض ممكن حسب الكمية.':lang==='fr'?'Choisissez un produit, une quantité et une finition. Proposez votre prix : notre moteur calcule la meilleure offre possible.':'Choose a product, quantity and finish. Make an offer — our quote engine calculates the best available price.'}</p></div>
+        <div className="quote-controls">
+          <label>{lang==='ar'?'المنتج':'Product'}<select value={quoteProduct} onChange={e=>{setQuoteProduct(Number(e.target.value));setQuoteResult(null)}}>{products.filter(p=>p.category!=='CAD Library').map(p=><option key={p.id} value={p.id}>{productNames[lang][p.id-1]}</option>)}</select></label>
+          <label>{lang==='ar'?'الكمية':'Quantity'}<input type="number" min="1" max="500" value={quoteQty} onChange={e=>{setQuoteQty(Math.max(1,Number(e.target.value)));setQuoteResult(null)}}/></label>
+          <label>{lang==='ar'?'التشطيب':'Finish'}<select value={quoteFinish} onChange={e=>{setQuoteFinish(e.target.value);setQuoteResult(null)}}><option>Brut</option><option>Semi-lisse</option><option>Final</option></select></label>
+          <label>{lang==='ar'?'السعر المقترح للقطعة (اختياري)':'Your offer per piece (optional)'}<input type="number" min="0" step="0.5" placeholder="e.g. 25 DT" value={customerOffer} onChange={e=>{setCustomerOffer(e.target.value);setQuoteResult(null)}}/></label>
+          <button className="button dark quote-submit" onClick={runSmartQuote}>{lang==='ar'?'احسب وتفاوض':lang==='fr'?'Calculer & négocier':'Calculate & negotiate'} <ArrowUpRight size={16}/></button>
+        </div>
+        {quoteResult&&<div className="quote-result" aria-live="polite"><div className="quote-result-top"><span className="eyebrow">{lang==='ar'?'عرضك المقترح':'YOUR SMART OFFER'}</span><span className={'quote-status '+quoteResult.status}>{quoteResult.status==='accepted'?(lang==='ar'?'تم قبول عرضك':lang==='fr'?'Offre acceptée':'Offer accepted'):quoteResult.status==='counter'?(lang==='ar'?'عرض مقابل':lang==='fr'?'Contre-proposition':'Counter offer'):(lang==='ar'?'عرض تقديري':lang==='fr'?'Estimation':'Estimate')}</span></div><div className="quote-numbers"><div><small>{lang==='ar'?'سعر القطعة':'UNIT PRICE'}</small><strong>{quoteResult.unit.toFixed(2)} <i>DT</i></strong></div><div><small>{lang==='ar'?'المجموع':'ORDER TOTAL'}</small><strong>{quoteResult.total.toFixed(2)} <i>DT</i></strong></div><div><small>{lang==='ar'?'الكمية':'QUANTITY'}</small><strong>{quoteQty}</strong></div></div><p>{quoteResult.message}</p><button className="button dark" onClick={addQuoteToEnquiry}>{lang==='ar'?'أضف الطلب':lang==='fr'?'Ajouter à la demande':'Add to enquiry'} <ArrowUpRight size={16}/></button></div>}
+        <p className="quote-footnote">{lang==='ar'?'السعر تقديري ويخضع لتأكيد التصميم والمواد ووقت الطباعة. لا نعرض تفاصيل كلفة الإنتاج الداخلية.':lang==='fr'?'Prix indicatif, sous réserve de validation du modèle, des matériaux et du temps d’impression. Les coûts internes restent confidentiels.':'Indicative quote, subject to design, material and print-time confirmation. Internal production costs are kept private.'}</p>
+      </section>
       <div className="market-disclaimer">* Indicative concept pricing in TND. Final quote depends on dimensions, material, quantity and finishing. Product visuals are design proposals.</div>
       {bag.length>0&&<div className="enquiry-strip"><div><span className="eyebrow">YOUR SELECTION</span><strong>{bag.length} design{bag.length>1?'s':''} added to your enquiry</strong></div><a className="button dark" href={'mailto:hello@jasmincreations.tn?subject=Jasmin%20Creations%20product%20enquiry&body='+orderText}>{t.send} <ArrowUpRight size={16}/></a></div>}
     </div></section>
