@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" role="img" aria-labelledby="title desc">
+  <title id="title">Jasmin Creations</title>
+  <desc id="desc">A friendly penguin mascot with a J star C monogram and Jasmin Creations wordmark.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc45a"/><stop offset="1" stop-color="#df741e"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30333a"/><stop offset="1" stop-color="#101820"/></linearGradient>
+  </defs>
+  <g transform="translate(8 7)">
+    <circle cx="77" cy="77" r="70" fill="#f2ece1" stroke="url(#gold)" stroke-width="5"/>
+    <path d="M29 102c-9-21-5-51 9-69C49 15 65 8 82 10c29 3 49 27 49 57 0 22-10 43-27 55-23 16-59 9-75-20Z" fill="url(#ink)"/>
+    <path d="M47 57c7-17 21-27 36-27 18 0 34 14 38 34 4 22-7 42-27 47-22 6-44-9-49-31-2-8-1-16 2-23Z" fill="#fffaf2"/>
+    <path d="M70 60c-2-10 4-18 13-18 9 0 15 8 13 18-2 9-8 14-14 14-6 0-11-5-12-14Z" fill="#111923"/>
+    <circle cx="88" cy="51" r="4" fill="#fff"/>
+    <path d="M103 76c10-9 23-8 31 0-5 12-14 18-25 16-7-2-10-8-6-16Z" fill="url(#gold)"/>
+    <path d="M25 91c-12 4-17 17-12 28 5 10 17 13 27 6l13-11" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M54 118c13 7 31 8 45 1" fill="none" stroke="#fffaf2" stroke-width="6" stroke-linecap="round"/>
+    <path d="M57 126h19l-2 23h-17l-1-23Zm26 0h17l-1 23H82l1-23Z" fill="url(#gold)" opacity=".98"/>
+    <path d="M65 136h32" stroke="#17202a" stroke-width="3" stroke-linecap="round"/>
+    <path d="m77 0 3 8 9 1-7 6 2 9-7-5-8 5 2-9-7-6 9-1Z" fill="url(#gold)"/>
+  </g>
+  <g transform="translate(176 22)">
+    <text x="0" y="65" fill="#20252c" font-family="Arial,Helvetica,sans-serif" font-size="57" font-weight="800" letter-spacing="1.5">JASMIN</text>
+    <text x="2" y="116" fill="#e58a2c" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="800" letter-spacing="5">CREATIONS</text>
+    <path d="M2 132h445" stroke="#d7c7b0" stroke-width="1.5"/>
+    <text x="3" y="153" fill="#77736d" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" letter-spacing="4">IMAGINE  •  DESIGN  •  CREATE</text>
+  </g>
+</svg>
