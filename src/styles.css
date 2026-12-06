@@ -117,3 +117,32 @@
 .site-ar .jasmine-seal{left:auto;right:9%}
 @media(max-width:800px){.welcome-bar{padding:5px 18px}.welcome-left{font-size:8px}.tn-flag{width:26px;height:18px}.jasmine-seal{width:75px}.jasmine-seal svg{width:50px;height:50px}.jasmine-seal span{font-size:5px}}
 @media(max-width:420px){.welcome-bar{min-height:39px;padding:4px 12px}.welcome-left{gap:7px;font-size:7px}.language-switch button{padding:5px 6px;font-size:8px}.jasmine-seal{bottom:10%;}}
+
+
+/* Smart quote and quantity negotiation */
+.smart-quote{margin:42px 0 28px;padding:34px;background:#f8f5ee;border:1px solid #d9d0c3;display:grid;grid-template-columns:.85fr 1.15fr;gap:30px;align-items:start}
+.quote-intro h3{font:clamp(32px,4vw,48px) 'Playfair Display';font-weight:500;line-height:1.08;letter-spacing:-.045em;margin:18px 0}
+.quote-intro h3 em{color:#b96b4d}.quote-intro p{font-size:11px;line-height:1.8;color:#81786c;max-width:370px}
+.quote-controls{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.quote-controls label{display:flex;flex-direction:column;gap:7px;font:8px 'DM Mono';letter-spacing:.08em;color:#8c8071;text-transform:uppercase}
+.quote-controls input,.quote-controls select{width:100%;min-width:0;border:1px solid #d8cfc1;background:#fffdf8;padding:12px 11px;color:#302d27;font:12px 'DM Sans';outline:none;border-radius:0}
+.quote-controls input:focus,.quote-controls select:focus{border-color:#b96b4d;box-shadow:0 0 0 2px #b96b4d18}
+.quote-submit{grid-column:1/-1;justify-content:space-between;width:100%;margin-top:4px}
+.quote-result{grid-column:2;padding:22px;background:#e9e0d3;border-left:3px solid #b96b4d}
+.quote-result-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quote-status{font:8px 'DM Mono';letter-spacing:.08em;padding:7px 9px;border:1px solid #c7b9a8;color:#75685a}
+.quote-status.accepted{background:#dce8da;color:#48664a;border-color:#b7cdb5}.quote-status.counter{background:#f2e1d4;color:#8b563e;border-color:#d9b49d}
+.quote-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 13px}
+.quote-numbers>div{display:flex;flex-direction:column;gap:7px}
+.quote-numbers small{font:7px 'DM Mono';letter-spacing:.1em;color:#8d8173}
+.quote-numbers strong{font:clamp(17px,2vw,25px) 'DM Mono';color:#292a24}
+.quote-numbers i{font:9px 'DM Sans';font-style:normal;color:#9b6a51}
+.quote-result>p{font-size:11px;line-height:1.7;color:#6f6559;margin:0 0 17px}
+.quote-result .button{width:100%;justify-content:space-between}
+.quote-footnote{grid-column:2;font:8px 'DM Mono';line-height:1.7;color:#9a9083;margin:-17px 0 0}
+.site-ar .smart-quote{text-align:right;direction:rtl}
+.site-ar .quote-result{border-left:0;border-right:3px solid #b96b4d}
+.site-ar .quote-controls label{text-align:right;letter-spacing:0}
+.site-ar .quote-result-top,.site-ar .quote-numbers{direction:rtl}
+@media(max-width:800px){.smart-quote{grid-template-columns:1fr;padding:25px;gap:17px}.quote-result,.quote-footnote{grid-column:1}.quote-footnote{margin:0}.quote-intro p{max-width:none}}
+@media(max-width:480px){.smart-quote{padding:19px;margin-top:28px}.quote-controls{grid-template-columns:1fr 1fr;gap:10px}.quote-controls label:last-of-type{grid-column:1/-1}.quote-numbers{gap:5px}.quote-numbers strong{font-size:17px}.quote-result{padding:17px}}
