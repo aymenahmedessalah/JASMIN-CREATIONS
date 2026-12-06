@@ -88,6 +88,16 @@ function ProductArtwork({product}:{product:Product}) {
 function App() {
   const [menu,setMenu] = useState(false)
   const [lang,setLang] = useState<Language>('en')
+  type Theme = 'current' | 'minimalist' | 'abstract' | 'natural'
+  const [theme,setTheme] = useState<Theme>(() => {
+    try { const saved=localStorage.getItem('jasmin-creations-theme'); return saved==='minimalist'||saved==='abstract'||saved==='natural'||saved==='current'?saved:'current' } catch { return 'current' }
+  })
+  const chooseTheme=(next:Theme)=>{setTheme(next);try{localStorage.setItem('jasmin-creations-theme',next)}catch{}}
+  const themeNames:Record<Language,Record<Theme,string>>={
+    en:{current:'Current',minimalist:'Minimal',abstract:'Abstract',natural:'Natural'},
+    fr:{current:'Actuel',minimalist:'Minimaliste',abstract:'Abstrait',natural:'Naturel'},
+    ar:{current:'الحالي',minimalist:'بسيط',abstract:'تجريدي',natural:'طبيعي'}
+  }
   const t=ui[lang]
   const rtl=lang==='ar'
   const localCategories=categories.map((c,i)=>({...c,title:({en:['Decoration Art','Home Tools','Lifestyle Gadgets','Toys','Automotive Parts','Technical Product Parts','Custom Printing','CAD Library'],fr:['Art décoratif','Accessoires maison','Gadgets & lifestyle','Jouets','Accessoires auto','Pièces techniques','Impression personnalisée','Bibliothèque CAO'],ar:['فن الديكور','أدوات منزلية','إكسسوارات ذكية','ألعاب','قطع وإكسسوارات السيارات','قطع تقنية','طباعة حسب الطلب','مكتبة CAD']} as Record<Language,string[]>)[lang][i],sub:({en:['Sculptural objects · Wall art · Statement pieces','Useful objects for everyday living','Clever accessories for work and life','Playful forms, figures and creative kits','Accessories, organizers and selected replacement parts','Functional components and engineering solutions','Bring your own file, sketch or idea to life','Digital models · Printable files · Design assets'],fr:['Objets sculpturaux · Art mural · Pièces fortes','Objets utiles au quotidien','Accessoires ingénieux pour le travail et la vie','Formes ludiques et kits créatifs','Accessoires et pièces de remplacement','Composants fonctionnels et solutions techniques','Donnez vie à votre fichier ou croquis','Modèles numériques et fichiers imprimables'],ar:['قطع فنية ومنحوتات وديكور جداري','أدوات عملية للاستعمال اليومي','إكسسوارات ذكية للعمل والحياة','ألعاب ومجسمات ومجموعات تركيب','إكسسوارات وقطع بديلة للسيارات','مكونات وظيفية وحلول هندسية','حوّل ملفك أو رسمك إلى منتج','نماذج رقمية وملفات قابلة للطباعة']} as Record<Language,string[]>)[lang][i]}))
@@ -146,8 +156,8 @@ function App() {
     setAdded(old=>old.includes(p.id)?old:[...old,p.id]);
   }
   const orderText=encodeURIComponent('Hello Jasmin Creations, I would like to enquire about:\\n'+bag.map(line=>'- '+line).join('\\n'))
-  return <main dir={rtl?'rtl':'ltr'} className={rtl?'site-ar':''}>
-    <div className="welcome-bar"><div className="welcome-left"><svg className="tn-flag" viewBox="0 0 60 40" role="img" aria-label="Flag of Tunisia"><rect width="60" height="40" rx="3" fill="#e70013"/><circle cx="30" cy="20" r="12" fill="white"/><circle cx="33" cy="20" r="7" fill="#e70013"/><path d="M34 13.5 L35.8 18.2 40.8 18.2 36.8 21.1 38.3 25.8 34 22.9 29.8 25.8 31.3 21.1 27.3 18.2 32.3 18.2Z" fill="white"/></svg><span>{t.welcome}</span></div><div className="language-switch">{(['en','fr','ar'] as Language[]).map(l=><button key={l} onClick={()=>setLang(l)} className={lang===l?'active':''}>{l==='en'?'EN':l==='fr'?'FR':'عربي'}</button>)}</div></div><div className="announcement"><span>{t.origin}</span><span>ART / DESIGN / ENGINEERING</span></div>
+  return <main dir={rtl?'rtl':'ltr'} className={['site-root','theme-'+theme,rtl?'site-ar':''].filter(Boolean).join(' ')}>
+    <div className="welcome-bar"><div className="welcome-left"><svg className="tn-flag" viewBox="0 0 60 40" role="img" aria-label="Flag of Tunisia"><rect width="60" height="40" rx="3" fill="#e70013"/><circle cx="30" cy="20" r="12" fill="white"/><circle cx="33" cy="20" r="7" fill="#e70013"/><path d="M34 13.5 L35.8 18.2 40.8 18.2 36.8 21.1 38.3 25.8 34 22.9 29.8 25.8 31.3 21.1 27.3 18.2 32.3 18.2Z" fill="white"/></svg><span>{t.welcome}</span></div><div className="welcome-controls"><div className="theme-switch" role="group" aria-label={lang==='ar'?'اختيار المظهر':lang==='fr'?'Choisir le thème':'Choose visual theme'}>{(['current','minimalist','abstract','natural'] as Theme[]).map(value=><button key={value} type="button" onClick={()=>chooseTheme(value)} className={theme===value?'active':''} aria-pressed={theme===value} title={themeNames[lang][value]}>{themeNames[lang][value]}</button>)}</div><div className="language-switch">{(['en','fr','ar'] as Language[]).map(l=><button key={l} onClick={()=>setLang(l)} className={lang===l?'active':''}>{l==='en'?'EN':l==='fr'?'FR':'عربي'}</button>)}</div></div></div><div className="announcement"><span>{t.origin}</span><span>ART / DESIGN / ENGINEERING</span></div>
     <header className="nav wrap">
       <a className="brand" href="#top" aria-label="Jasmin Creations home"><img src="/jasmin-creations-logo.svg" alt="Jasmin Creations — Imagine, Design, Create" /></a>
       <nav className={menu?'open':''}><a onClick={()=>setMenu(false)} href="#categories">{t.nav1}</a><a onClick={()=>setMenu(false)} href="#marketplace">{t.nav2}</a><a onClick={()=>setMenu(false)} href="#studio">{t.nav3}</a><a onClick={()=>setMenu(false)} href="#services">{t.nav4}</a><a onClick={()=>setMenu(false)} href="#contact">{t.nav5}</a></nav>
