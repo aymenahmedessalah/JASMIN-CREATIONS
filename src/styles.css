@@ -27,3 +27,10 @@
 .cad-status{font:8px 'DM Mono';letter-spacing:.16em;color:#d58b69;border:1px solid #d58b69;padding:8px 11px;display:inline-block}
 @media(max-width:900px){.category-grid{grid-template-columns:repeat(2,1fr)}.cad-inner{grid-template-columns:100px 1fr;gap:25px}.cad-inner>.button{grid-column:2;justify-self:start}}
 @media(max-width:560px){.category-grid{gap:9px}.category-card{min-height:210px;padding:15px}.category-copy strong{font-size:19px}.category-copy small{font-size:8px}.category-mark{font-size:85px}.category-detail{padding:23px;display:block}.category-detail .button{margin-top:20px}.cad-inner{grid-template-columns:1fr;gap:25px}.cad-symbol{width:100px;height:100px}.cad-inner>.button{grid-column:1}.cad-section{padding:65px 0}}
+
+/* Jasmin Creations brand identity */
+.brand{display:inline-flex;align-items:center;position:relative;line-height:normal;letter-spacing:normal;font-size:inherit}
+.brand img{display:block;width:224px;height:auto;max-height:66px;object-fit:contain}
+.footer .brand img{width:190px;max-height:54px}
+@media(max-width:800px){.brand img{width:190px;max-height:58px}.footer .brand img{width:175px}}
+@media(max-width:420px){.brand img{width:165px;max-height:52px}}
