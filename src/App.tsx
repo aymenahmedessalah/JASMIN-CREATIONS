@@ -99,7 +99,7 @@ function App() {
   const [quoteQty,setQuoteQty] = useState<number>(1)
   const [quoteFinish,setQuoteFinish] = useState('Brut')
   const [customerOffer,setCustomerOffer] = useState('')
-  const [quoteResult,setQuoteResult] = useState<{unit:number;total:number;minUnit:number;margin:number;message:string;status:'none'|'accepted'|'counter'}|null>(null)
+  const [quoteResult,setQuoteResult] = useState<{unit:number;total:number;minUnit:number;margin:number;personalProfit:number;projectProfit:number;message:string;status:'none'|'accepted'|'counter'}|null>(null)
   const activeCategory = localCategories[categories.findIndex(c=>c.title===active)]
   const visibleProducts = useMemo(()=>products.filter(p=>p.category===active),[active])
   const priceFor=(p:Product)=>p.price+(finishes.find(f=>f.name===(finish[p.id]||'Brut'))?.extra||0)
@@ -109,10 +109,17 @@ function App() {
     const p=products.find(x=>x.id===quoteProduct)!;
     const qty=Math.max(1,Math.min(500,Math.floor(Number(quoteQty)||1)));
     const finishCost=quoteFinish==='Final'?7:quoteFinish==='Semi-lisse'?3:0;
-    // Internal production-cost estimate: material, energy, machine wear, finishing, labour and studio overhead.
-    // Existing catalogue prices calibrate a baseline 75% gross margin; detailed machine/material profiles can be configured later.
-    const materialAndProductionCost=p.price*0.25;
-    const unitCost=materialAndProductionCost+finishCost;
+    // Provisional internal production profile. Values are editable in source until a protected admin settings panel is connected.
+    const materialRate=p.material.includes('TPU')?70:p.material.includes('ABS')?60:p.material.includes('PETG')?55:45; // DT/kg
+    const estimatedGrams=Math.max(18,Math.round(p.price*1.4));
+    const estimatedPrintHours=Math.max(0.7,Number((p.price/18).toFixed(2)));
+    const plasticCost=estimatedGrams/1000*materialRate;
+    const electricityCost=0.12*estimatedPrintHours*0.32; // 120 W average, 0.32 DT/kWh
+    const printerAmortization=estimatedPrintHours*0.65; // DT per print hour
+    const personalWork=2.0; // preparation, handling and quality check per piece
+    const projectOverhead=1.5; // packaging, maintenance and operating overhead per piece
+    const setupCost=3/qty; // order preparation, distributed across the batch
+    const unitCost=plasticCost+electricityCost+printerAmortization+finishCost+personalWork+projectOverhead+setupCost;
     const margin=Math.max(70,75-Math.floor(qty/3));
     const minUnit=unitCost/(1-margin/100);
     const suggested=Math.ceil(minUnit*100)/100;
@@ -125,7 +132,7 @@ function App() {
       : validOffer
       ? ({en:'You are close. I can offer the best price shown below for this quantity and finish. Adding 3 more pieces may unlock another 1% margin adjustment.',fr:'Vous êtes proche. Voici notre meilleure offre pour cette quantité et cette finition. 3 pièces supplémentaires peuvent débloquer 1 point de marge en plus.',ar:'قريب برشا! هذا أفضل سعر نجموا نقدموه للكمية والتشطيب هاذم. إضافة 3 قطع أخرى تنجم تنقصلك نقطة مئوية إضافية.'}[lang])
       : ({en:'A fair price, calculated for your quantity and selected finish. Increase the quantity to unlock better batch pricing.',fr:'Un prix juste, calculé selon la quantité et la finition choisies. Augmentez la quantité pour profiter du tarif dégressif.',ar:'سعر محسوب حسب الكمية والتشطيب. زيد في الكمية باش تتحصل على سعر أفضل للدفعة.'}[lang]);
-    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,message,status:accepted?'accepted':validOffer?'counter':'none'});
+    const grossProfit=Math.max(0,(unit-unitCost)*qty);\n    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,personalProfit:grossProfit*0.5,projectProfit:grossProfit*0.5,message,status:accepted?'accepted':validOffer?'counter':'none'});
   }
   const addQuoteToEnquiry=()=>{
     const p=products.find(x=>x.id===quoteProduct)!;
