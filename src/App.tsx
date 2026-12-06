@@ -88,7 +88,7 @@ function App() {
   const [active,setActive] = useState('Decoration Art')
   const [finish,setFinish] = useState<Record<number,string>>({})
   const [added,setAdded] = useState<number[]>([])
-  const activeCategory = categories.find(c=>c.title===active)!
+  const activeCategory = localCategories[categories.findIndex(c=>c.title===active)]
   const visibleProducts = useMemo(()=>products.filter(p=>p.category===active),[active])
   const priceFor=(p:Product)=>p.price+(finishes.find(f=>f.name===(finish[p.id]||'Brut'))?.extra||0)
   const selectCategory=(title:string)=>{setActive(title);document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth',block:'start'})}
