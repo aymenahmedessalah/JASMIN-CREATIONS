@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight, Menu, X, ShoppingBag, Box, Ruler, Layers3, Palette, House, Sparkles, ToyBrick, CarFront, Wrench, Printer, LibraryBig } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Menu, X, ShoppingBag, Box, Ruler, Layers3, Palette, House, Sparkles, ToyBrick, CarFront, Wrench, Printer, LibraryBig, Check } from 'lucide-react'
 
-const categories = [
+type Category = { title:string; sub:string; icon:any; number:string; tone:string; mark:string }
+type Product = { id:number; category:string; name:string; subtitle:string; material:string; price:number; kind:string; palette:number }
+const categories:Category[] = [
   { title:'Decoration Art', sub:'Sculptural objects · Wall art · Statement pieces', icon:Palette, number:'01', tone:'clay', mark:'✳' },
   { title:'Home Tools', sub:'Useful objects for everyday living', icon:House, number:'02', tone:'sand', mark:'⌂' },
   { title:'Lifestyle Gadgets', sub:'Clever accessories for work and life', icon:Sparkles, number:'03', tone:'lilac', mark:'✧' },
@@ -10,20 +12,82 @@ const categories = [
   { title:'Automotive Parts', sub:'Accessories, organizers and selected replacement parts', icon:CarFront, number:'05', tone:'blue', mark:'↗' },
   { title:'Technical Product Parts', sub:'Functional components and engineering solutions', icon:Wrench, number:'06', tone:'graphite', mark:'⌘' },
   { title:'Custom Printing', sub:'Bring your own file, sketch or idea to life', icon:Printer, number:'07', tone:'rose', mark:'+' },
+  { title:'CAD Library', sub:'Digital models · Printable files · Design assets', icon:LibraryBig, number:'08', tone:'lilac', mark:'⌘' },
 ]
+const products:Product[] = [
+  {id:1,category:'Decoration Art',name:'Orbit candle holder',subtitle:'A sculptural spiral for warm spaces',material:'PLA matte',price:38,kind:'spiral',palette:0},
+  {id:2,category:'Decoration Art',name:'Pebble vase',subtitle:'Soft organic curves, bold silhouette',material:'PLA stone effect',price:52,kind:'vase',palette:1},
+  {id:3,category:'Decoration Art',name:'Arched wall sculpture',subtitle:'A modular statement wall piece',material:'PLA / wood-fill',price:64,kind:'arch',palette:2},
+  {id:4,category:'Home Tools',name:'Modular desk dock',subtitle:'Phone, pen and everyday essentials',material:'PLA / PETG',price:32,kind:'dock',palette:3},
+  {id:5,category:'Home Tools',name:'Cable garden clips',subtitle:'A tidy set of six flexible clips',material:'TPU',price:18,kind:'clips',palette:4},
+  {id:6,category:'Home Tools',name:'Stackable mini tray',subtitle:'A useful catch-all with clean geometry',material:'PLA matte',price:24,kind:'tray',palette:5},
+  {id:7,category:'Lifestyle Gadgets',name:'Halo headphone stand',subtitle:'Minimal support with a floating look',material:'PETG',price:48,kind:'stand',palette:0},
+  {id:8,category:'Lifestyle Gadgets',name:'Pocket tech case',subtitle:'Compact organizer for small essentials',material:'PLA / TPU',price:29,kind:'case',palette:1},
+  {id:9,category:'Lifestyle Gadgets',name:'Focus timer shell',subtitle:'A tactile shell for a desk timer concept',material:'PLA matte',price:42,kind:'orb',palette:2},
+  {id:10,category:'Toys',name:'Flexi desert gecko',subtitle:'Articulated, playful desk companion',material:'PLA / TPU',price:27,kind:'gecko',palette:3},
+  {id:11,category:'Toys',name:'Mini build architecture kit',subtitle:'Create tiny modern structures',material:'PLA',price:35,kind:'blocks',palette:4},
+  {id:12,category:'Toys',name:'Balance bird',subtitle:'A playful balancing desk sculpture',material:'PLA matte',price:31,kind:'bird',palette:5},
+  {id:13,category:'Automotive Parts',name:'Console organizer set',subtitle:'Modular storage for small cabin items',material:'PETG / TPU',price:46,kind:'organizer',palette:0},
+  {id:14,category:'Automotive Parts',name:'Vent phone mount',subtitle:'Compact adjustable-fit concept',material:'PETG',price:39,kind:'mount',palette:1},
+  {id:15,category:'Automotive Parts',name:'Workshop key fob',subtitle:'Personalized tag with durable lettering',material:'PETG',price:14,kind:'tag',palette:2},
+  {id:16,category:'Technical Product Parts',name:'Sensor enclosure kit',subtitle:'Two-piece enclosure with snap details',material:'PETG / ABS',price:34,kind:'enclosure',palette:3},
+  {id:17,category:'Technical Product Parts',name:'Precision knob set',subtitle:'Textured control knobs, set of four',material:'PETG',price:22,kind:'knobs',palette:4},
+  {id:18,category:'Technical Product Parts',name:'Bracket & spacer pack',subtitle:'Functional mounting components',material:'PETG / ABS',price:26,kind:'bracket',palette:5},
+  {id:19,category:'Custom Printing',name:'Your idea — small format',subtitle:'Bring a sketch or STL, up to 10 cm',material:'PLA / PETG',price:20,kind:'custom1',palette:0},
+  {id:20,category:'Custom Printing',name:'Your idea — medium format',subtitle:'Made-to-order object, up to 20 cm',material:'PLA / PETG / TPU',price:45,kind:'custom2',palette:1},
+  {id:21,category:'Custom Printing',name:'Prototype print',subtitle:'Functional prototype, quote after review',material:'Material on request',price:65,kind:'custom3',palette:2},
+  {id:22,category:'CAD Library',name:'Parametric planter file',subtitle:'Editable STL + STEP model pack',material:'Digital · STL / STEP',price:15,kind:'vase',palette:3},
+  {id:23,category:'CAD Library',name:'Desk dock model pack',subtitle:'Printable files with assembly notes',material:'Digital · STL / 3MF',price:18,kind:'dock',palette:4},
+  {id:24,category:'CAD Library',name:'Enclosure design template',subtitle:'Editable technical CAD starter file',material:'Digital · STEP',price:25,kind:'enclosure',palette:5},
+]
+const finishes = [{name:'Brut',extra:0,desc:'Raw print texture'},{name:'Semi-lisse',extra:8,desc:'Light smoothing'},{name:'Final',extra:18,desc:'Finished & refined'}]
+const palettes = [['#d28b68','#f0d5c0','#8c4f3b'],['#b9a18a','#eee2d1','#806b59'],['#9b91a8','#e4dce8','#62586f'],['#8fa69b','#dce7db','#526d62'],['#d5ad65','#f3e3b9','#94713b'],['#7f8583','#d9ded9','#4d5552']]
+function ProductArtwork({product}:{product:Product}) {
+  const c=palettes[product.palette]
+  const common={fill:c[0],stroke:c[2],strokeWidth:2.2,strokeLinejoin:'round' as const}
+  return <svg viewBox="0 0 300 230" role="img" aria-label={product.name} className="product-illustration">
+    <defs><linearGradient id={'g'+product.id} x1="0" y1="0" x2="1" y2="1"><stop stopColor={c[1]}/><stop offset="1" stopColor={c[0]}/></linearGradient><filter id={'s'+product.id} x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="#554536" floodOpacity=".18"/></filter></defs>
+    <ellipse cx="150" cy="194" rx="82" ry="12" fill="#6b5542" opacity=".12"/>
+    <g filter={'url(#s'+product.id+')'} strokeLinecap="round">
+    {product.kind==='spiral'&&<><path d="M105 176 C76 139 103 81 147 66 C193 50 226 94 202 127 C185 151 148 145 145 120 C143 103 163 94 176 106" fill="none" stroke={c[0]} strokeWidth="24"/><path d="M105 176 C76 139 103 81 147 66 C193 50 226 94 202 127 C185 151 148 145 145 120 C143 103 163 94 176 106" fill="none" stroke={c[1]} strokeWidth="5"/></>}
+    {product.kind==='vase'&&<><path d="M126 45 H174 L169 78 C170 94 202 116 197 159 Q192 190 150 190 Q108 190 103 159 C98 116 130 94 131 78Z" {...common} fill={'url(#g'+product.id+')'}/><ellipse cx="150" cy="46" rx="24" ry="7" fill={c[1]} stroke={c[2]} strokeWidth="2"/></>}
+    {product.kind==='arch'&&<><path d="M75 184 V105 A75 75 0 0 1 225 105 V184 H195 V106 A45 45 0 0 0 105 106 V184Z" {...common}/><path d="M92 184 H208" stroke={c[2]} strokeWidth="5"/></>}
+    {product.kind==='dock'&&<><path d="M62 160 L77 92 Q80 82 91 82 H209 Q220 82 223 94 L238 160 Q241 174 225 174 H75 Q59 174 62 160Z" {...common}/><path d="M118 84 L125 52 H175 L182 84" fill={c[1]} stroke={c[2]} strokeWidth="3"/><rect x="132" y="112" width="36" height="47" rx="6" fill={c[1]} stroke={c[2]} strokeWidth="2"/></>}
+    {product.kind==='clips'&&Array.from({length:6},(_,i)=><g key={i} transform={'translate('+(65+(i%3)*85)+' '+(85+Math.floor(i/3)*62)+')'}><path d="M-18 8 Q-24 -17 0 -19 Q24 -17 18 8 L12 22 H-12Z" fill={c[0]} stroke={c[2]} strokeWidth="3"/><path d="M-9 4 Q-12 -8 0 -10 Q12 -8 9 4" fill="none" stroke={c[1]} strokeWidth="4"/></g>)}
+    {product.kind==='tray'&&<><path d="M67 91 Q67 77 83 77 H217 Q233 77 233 91 L220 165 Q218 176 205 176 H95 Q82 176 80 165Z" {...common}/><path d="M91 98 H209 L201 155 H99Z" fill={c[1]} opacity=".75"/></>}
+    {product.kind==='stand'&&<><path d="M126 174 L138 71 Q150 55 162 71 L174 174" fill="none" stroke={c[0]} strokeWidth="19"/><path d="M90 174 H210" stroke={c[2]} strokeWidth="9"/><path d="M108 68 Q150 43 192 68" fill="none" stroke={c[0]} strokeWidth="15"/></>}
+    {product.kind==='case'&&<><rect x="80" y="65" width="140" height="105" rx="27" {...common}/><path d="M90 96 H210" stroke={c[1]} strokeWidth="5"/><circle cx="190" cy="80" r="4" fill={c[2]}/></>}
+    {product.kind==='orb'&&<><circle cx="150" cy="116" r="66" fill={'url(#g'+product.id+')'} stroke={c[2]} strokeWidth="3"/><path d="M150 50 V182 M84 116 H216" stroke={c[1]} strokeWidth="3" opacity=".8"/><circle cx="150" cy="116" r="13" fill={c[2]}/></>}
+    {product.kind==='gecko'&&<><path d="M75 128 Q105 74 160 100 Q194 113 222 87 Q210 139 173 148 Q128 167 93 143Z" {...common}/>{[0,1,2,3].map(i=><path key={i} d={'M'+(105+i*25)+' 139 l-17 24 m17 -24 l13 24'} stroke={c[2]} strokeWidth="7"/>)}<circle cx="180" cy="112" r="4" fill={c[1]}/></>}
+    {product.kind==='blocks'&&<>{[[80,115],[130,80],[180,115],[105,155],[155,155]].map(([x,y],i)=><g key={i}><path d={'M'+x+' '+y+' l24 -13 24 13 -24 14Z'} fill={c[1]} stroke={c[2]} strokeWidth="2"/><path d={'M'+x+' '+y+' v28 l24 14 v-28Z'} fill={c[0]} stroke={c[2]} strokeWidth="2"/><path d={'M'+(x+24)+' '+(y+14)+' v28 l24 -14 v-28Z'} fill={c[2]} stroke={c[2]} strokeWidth="2"/></g>)}</>}
+    {product.kind==='bird'&&<><path d="M75 137 Q102 73 164 95 Q195 107 211 137 Q171 159 127 155Z" {...common}/><path d="M202 117 L239 105 L214 137Z" fill={c[2]}/><path d="M125 150 L116 180 M151 151 L160 180" stroke={c[2]} strokeWidth="5"/><circle cx="181" cy="112" r="4" fill={c[2]}/></>}
+    {product.kind==='organizer'&&<><rect x="60" y="90" width="180" height="83" rx="14" {...common}/>{[0,1,2,3].map(i=><rect key={i} x={73+i*42} y="101" width="32" height="60" rx="7" fill={c[1]} stroke={c[2]} strokeWidth="1.5"/>)}<path d="M72 82 H228" stroke={c[2]} strokeWidth="5"/></>}
+    {product.kind==='mount'&&<><rect x="117" y="49" width="66" height="108" rx="12" {...common}/><path d="M150 157 V181 M111 181 H189" stroke={c[2]} strokeWidth="9"/><path d="M117 74 H183" stroke={c[1]} strokeWidth="4"/></>}
+    {product.kind==='tag'&&<><path d="M90 73 H190 L218 115 L190 157 H90 Q76 157 76 143 V87 Q76 73 90 73Z" {...common}/><circle cx="100" cy="115" r="8" fill={c[1]} stroke={c[2]} strokeWidth="2"/><path d="M125 105 H183 M125 123 H170" stroke={c[1]} strokeWidth="6"/></>}
+    {product.kind==='enclosure'&&<><path d="M78 84 L150 53 L222 84 V155 L150 186 L78 155Z" {...common}/><path d="M78 84 L150 116 L222 84 M150 116 V186" fill="none" stroke={c[2]} strokeWidth="3"/><circle cx="150" cy="116" r="9" fill={c[1]}/></>}
+    {product.kind==='knobs'&&Array.from({length:4},(_,i)=><g key={i} transform={'translate('+(105+(i%2)*90)+' '+(88+Math.floor(i/2)*68)+')'}><path d="M-25 10 V-5 Q-25 -22 0 -22 Q25 -22 25 -5 V10 Q25 22 0 22 Q-25 22 -25 10Z" {...common}/><path d="M0 -14 V14" stroke={c[1]} strokeWidth="3"/></g>)}
+    {product.kind==='bracket'&&<><path d="M90 65 H135 V135 H210 V180 H90Z" {...common}/><circle cx="112" cy="91" r="8" fill={c[1]}/><circle cx="184" cy="157" r="8" fill={c[1]}/></>}
+    {product.kind.startsWith('custom')&&<><path d="M150 49 L214 86 V157 L150 194 L86 157 V86Z" fill="none" stroke={c[0]} strokeWidth="16"/><path d="M150 49 V194 M86 86 L214 157 M214 86 L86 157" stroke={c[2]} strokeWidth="3"/><circle cx="150" cy="121" r="17" fill={c[1]}/></>}
+    </g></svg>
+}
 function App() {
   const [menu,setMenu] = useState(false)
-  const [bag,setBag] = useState(0)
+  const [bag,setBag] = useState<string[]>([])
   const [active,setActive] = useState('Decoration Art')
-  const [requested,setRequested] = useState(false)
-  const choose = (title:string) => { setActive(title); setRequested(false); document.getElementById('category-detail')?.scrollIntoView({behavior:'smooth',block:'center'}) }
+  const [finish,setFinish] = useState<Record<number,string>>({})
+  const [added,setAdded] = useState<number[]>([])
   const activeCategory = categories.find(c=>c.title===active)!
+  const visibleProducts = useMemo(()=>products.filter(p=>p.category===active),[active])
+  const priceFor=(p:Product)=>p.price+(finishes.find(f=>f.name===(finish[p.id]||'Brut'))?.extra||0)
+  const selectCategory=(title:string)=>{setActive(title);document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  const requestOrder=(p:Product)=>{setBag(old=>old.includes(p.name)?old:[...old,p.name]);setAdded(old=>old.includes(p.id)?old:[...old,p.id])}
+  const orderText=encodeURIComponent('Hello Jasmin Creations, I would like to enquire about:\n'+bag.map(name=>{const p=products.find(x=>x.name===name)!;return '- '+p.name+' | '+(finish[p.id]||'Brut')+' | '+priceFor(p)+' DT'}).join('\n'))
   return <main>
     <div className="announcement"><span>INDEPENDENT CREATIVE STUDIO · TUNISIA</span><span>ART / DESIGN / ENGINEERING</span></div>
     <header className="nav wrap">
       <a className="brand" href="#top" aria-label="Jasmin Creations home"><img src="/jasmin-creations-logo.svg" alt="Jasmin Creations — Imagine, Design, Create" /></a>
-      <nav className={menu?'open':''}><a onClick={()=>setMenu(false)} href="#categories">Collections</a><a onClick={()=>setMenu(false)} href="#studio">The studio</a><a onClick={()=>setMenu(false)} href="#services">Services</a><a onClick={()=>setMenu(false)} href="#cad-library">CAD Library</a><a onClick={()=>setMenu(false)} href="#contact">Contact</a></nav>
-      <button className="bag" onClick={()=>document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}><ShoppingBag size={16}/><span>Enquiry ({bag})</span></button>
+      <nav className={menu?'open':''}><a onClick={()=>setMenu(false)} href="#categories">Collections</a><a onClick={()=>setMenu(false)} href="#marketplace">Marketplace</a><a onClick={()=>setMenu(false)} href="#studio">The studio</a><a onClick={()=>setMenu(false)} href="#services">Services</a><a onClick={()=>setMenu(false)} href="#contact">Contact</a></nav>
+      <button className="bag" onClick={()=>document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}><ShoppingBag size={16}/><span>Enquiry ({bag.length})</span></button>
       <button className="mobile-menu" aria-label="Toggle menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
     </header>
     <section className="hero wrap" id="top">
@@ -32,7 +96,7 @@ function App() {
         <h1>Make room<br/>for <em>wonder.</em></h1>
         <p className="hero-text">Objects with character. Thoughtful design. Made real through creativity and technology.</p>
         <div className="hero-actions"><a className="button dark" href="#categories">Explore collections <ArrowUpRight size={16}/></a><a className="text-link" href="#studio">Discover our world <ArrowDownRight size={15}/></a></div>
-        <div className="hero-index"><span>01 — 07</span><span>DESIGNED TO BE DIFFERENT</span></div>
+        <div className="hero-index"><span>01 — 08</span><span>DESIGNED TO BE DIFFERENT</span></div>
       </div>
       <div className="hero-art" aria-label="Abstract sculptural artwork">
         <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
@@ -45,30 +109,40 @@ function App() {
     </section>
     <div className="ticker"><div>CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b> CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b></div></div>
     <section className="section wrap collections" id="categories">
-      <div className="section-head"><div><div className="eyebrow">01 / EXPLORE THE CATEGORIES</div><h2>Find your kind<br/><em>of creation.</em></h2></div><p>From expressive decor to practical components, explore what we make — or start with an idea of your own.</p></div>
-      <div className="category-grid">{categories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>choose(c.title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
+      <div className="section-head"><div><div className="eyebrow">01 / EXPLORE THE CATEGORIES</div><h2>Find your kind<br/><em>of creation.</em></h2></div><p>Explore our collections and discover original objects, useful tools and engineered parts — designed to be made real.</p></div>
+      <div className="category-grid">{categories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>selectCategory(c.title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
         <span className="category-no">{c.number} / COLLECTION</span><span className="category-mark">{c.mark}</span><c.icon className="category-icon" size={24} strokeWidth={1.35}/>
         <span className="category-copy"><strong>{c.title}</strong><small>{c.sub}</small></span><span className="category-arrow"><ArrowUpRight size={18}/></span>
       </motion.button>)}</div>
-      <div className="category-detail" id="category-detail">
-        <div><div className="eyebrow">SELECTED COLLECTION / {activeCategory.number}</div><h3>{activeCategory.title}</h3><p>{activeCategory.sub}. We are preparing this collection. If you have a specific request, tell us what you need and we can discuss the design, material and print options.</p></div>
-        <a className="button dark" href={`mailto:hello@jasmincreations.tn?subject=${encodeURIComponent('Jasmin Creations — '+activeCategory.title)}`}>Enquire about this category <ArrowUpRight size={16}/></a>
-      </div>
     </section>
-    <section className="cad-section" id="cad-library"><div className="wrap cad-inner"><div className="cad-symbol"><LibraryBig size={42} strokeWidth={1}/><span>JC / LIBRARY</span></div><div className="cad-copy"><div className="eyebrow light">08 / DIGITAL WORKSHOP</div><h2>CAD <em>Library.</em></h2><p>A growing library of digital models, technical files and printable designs. Browse, discover and bring digital creations into the real world.</p><span className="cad-status">LIBRARY COMING SOON</span></div><a className="button cream" href="mailto:hello@jasmincreations.tn?subject=CAD%20Library%20access">Ask about the library <ArrowUpRight size={16}/></a></div></section>
+    <section className="marketplace-section" id="marketplace"><div className="wrap">
+      <div className="section-head market-head"><div><div className="eyebrow">02 / THE MARKETPLACE · 3D MADE</div><h2>Objects to<br/><em>make yours.</em></h2></div><p>Concept designs and made-to-order pieces. Choose your material and finish, then send us an enquiry.</p></div>
+      <div className="market-toolbar"><div className="market-label"><span className="market-live"/><span>CURATED COLLECTION</span><small>{visibleProducts.length} DESIGNS</small></div><div className="market-categories">{categories.map(c=><button key={c.title} className={active===c.title?'selected':''} onClick={()=>setActive(c.title)}>{c.title}</button>)}</div></div>
+      <div className="market-title-row"><div><span className="eyebrow">COLLECTION / {activeCategory.number}</span><h3>{activeCategory.title}</h3></div><span className="market-count">0{visibleProducts.length} OBJECTS</span></div>
+      <div className="market-grid">{visibleProducts.map((p,i)=><motion.article className="market-card" key={p.id} initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.07}}>
+        <div className={'market-art tone-'+p.palette}><span className="product-index">JC / {String(p.id).padStart(3,'0')}</span><span className="product-badge">{p.category==='CAD Library'?'DIGITAL FILE':p.category==='Custom Printing'?'MADE TO ORDER':'3D PRINTED'}</span><ProductArtwork product={p}/><span className="art-caption">JASMIN OBJECT STUDY</span></div>
+        <div className="market-card-body"><div className="market-product-heading"><div><h4>{p.name}</h4><p>{p.subtitle}</p></div><strong>{priceFor(p)} <small>DT</small></strong></div>
+          <div className="product-spec"><span><i className="spec-dot material-dot"/> {p.material}</span><span>EST. FROM</span></div>
+          <div className="finish-row"><span className="finish-label">FINITION</span><div className="finish-options">{finishes.map(f=><button key={f.name} title={f.desc} aria-label={p.name+' finish '+f.name} className={(finish[p.id]||'Brut')===f.name?'active':''} onClick={()=>setFinish(old=>({...old,[p.id]:f.name}))}><i className={'finish-dot '+f.name.toLowerCase()}/>{f.name}</button>)}</div></div>
+          <button className={'market-add '+(added.includes(p.id)?'is-added':'')} onClick={()=>requestOrder(p)}>{added.includes(p.id)?<><Check size={14}/> Added to enquiry</>:<>Request this design <ArrowUpRight size={15}/></>}</button>
+        </div>
+      </motion.article>)}</div>
+      <div className="market-disclaimer">* Indicative concept pricing in TND. Final quote depends on dimensions, material, quantity and finishing. Product visuals are design proposals.</div>
+      {bag.length>0&&<div className="enquiry-strip"><div><span className="eyebrow">YOUR SELECTION</span><strong>{bag.length} design{bag.length>1?'s':''} added to your enquiry</strong></div><a className="button dark" href={'mailto:hello@jasmincreations.tn?subject=Jasmin%20Creations%20product%20enquiry&body='+orderText}>Send enquiry <ArrowUpRight size={16}/></a></div>}
+    </div></section>
     <section className="manifesto" id="studio"><div className="wrap manifesto-inner">
-      <div className="eyebrow light">02 / OUR PHILOSOPHY</div><h2>Not mass produced.<br/> <em>Meaningfully made.</em></h2>
+      <div className="eyebrow light">03 / OUR PHILOSOPHY</div><h2>Not mass produced.<br/> <em>Meaningfully made.</em></h2>
       <div className="manifesto-bottom"><p>We believe the best objects live somewhere between imagination and engineering. We bring together digital craft, material curiosity and a human touch to make things worth keeping.</p><div className="manifesto-mark">J<span>✳</span>C</div></div>
     </div></section>
     <section className="section wrap services" id="services">
-      <div className="section-head"><div><div className="eyebrow">03 / WHAT WE CAN MAKE</div><h2>Ideas welcome.<br/><em>Challenges too.</em></h2></div><p>Have a sketch, a problem to solve or a product in mind? Let's give it a shape.</p></div>
+      <div className="section-head"><div><div className="eyebrow">04 / WHAT WE CAN MAKE</div><h2>Ideas welcome.<br/><em>Challenges too.</em></h2></div><p>Have a sketch, a problem to solve or a product in mind? Let's give it a shape.</p></div>
       <div className="service-list">
         <div className="service"><span className="service-no">01</span><Box size={25} strokeWidth={1.3}/><div><h3>3D printing</h3><p>From a first prototype to a finished object. Functional parts, small batches and made-to-order creations.</p></div><ArrowUpRight className="service-arrow"/></div>
         <div className="service"><span className="service-no">02</span><Ruler size={25} strokeWidth={1.3}/><div><h3>Product design & CAD</h3><p>CAD modeling, mechanical design and design-for-manufacturing, shaped around your idea and constraints.</p></div><ArrowUpRight className="service-arrow"/></div>
         <div className="service"><span className="service-no">03</span><Layers3 size={25} strokeWidth={1.3}/><div><h3>Custom projects</h3><p>A personal object, a replacement part or a bold concept. We turn references and sketches into real things.</p></div><ArrowUpRight className="service-arrow"/></div>
       </div>
     </section>
-    <section className="contact" id="contact"><div className="wrap contact-inner"><div className="eyebrow light">04 / START A CONVERSATION</div><h2>Have a good<br/><em>idea?</em></h2><p>Tell us what you're imagining. The first step is a simple hello.</p><a className="button cream" href="mailto:hello@jasmincreations.tn?subject=Hello%20Jasmin%20Creations">Get in touch <ArrowUpRight size={16}/></a><span className="contact-orbit"/></div></section>
+    <section className="contact" id="contact"><div className="wrap contact-inner"><div className="eyebrow light">05 / START A CONVERSATION</div><h2>Have a good<br/><em>idea?</em></h2><p>Tell us what you're imagining. The first step is a simple hello.</p><a className="button cream" href="mailto:hello@jasmincreations.tn?subject=Hello%20Jasmin%20Creations">Get in touch <ArrowUpRight size={16}/></a><span className="contact-orbit"/></div></section>
     <footer className="footer wrap"><a className="brand" href="#top" aria-label="Jasmin Creations home"><img src="/jasmin-creations-logo.svg" alt="Jasmin Creations — Imagine, Design, Create" /></a><span>© 2026 JASMIN CREATIONS</span><span>MADE WITH CURIOSITY · TUNISIA</span><a href="#top">BACK TO TOP ↑</a></footer>
   </main>
 }
