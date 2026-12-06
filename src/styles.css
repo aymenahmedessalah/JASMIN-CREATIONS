@@ -83,3 +83,37 @@
 .enquiry-strip>div{display:flex;flex-direction:column;gap:7px}.enquiry-strip strong{font:17px 'Playfair Display';font-weight:500}
 @media(max-width:900px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-toolbar{align-items:flex-start;flex-direction:column}.market-categories{width:100%}}
 @media(max-width:560px){.marketplace-section{padding:78px 0}.market-grid{grid-template-columns:1fr;gap:17px}.market-art{height:270px}.market-card-body{padding:16px}.market-title-row h3{font-size:28px}.finish-row{align-items:flex-start;flex-direction:column;gap:7px}.finish-options{width:100%}.finish-options button{padding:6px 9px}.enquiry-strip{align-items:flex-start;flex-direction:column}.enquiry-strip .button{width:100%;justify-content:space-between}.market-label{font-size:8px}}
+
+
+/* Tunisia welcome bar, language switcher and jasmine signature */
+.welcome-bar{min-height:43px;background:#e8dfd2;color:#51483e;display:flex;align-items:center;justify-content:space-between;padding:5px 32px;font:9px 'DM Mono',monospace;letter-spacing:.13em}
+.welcome-left{display:flex;align-items:center;gap:12px;font-weight:600}
+.tn-flag{width:30px;height:20px;display:block;box-shadow:0 1px 4px #38291b22}
+.language-switch{display:flex;align-items:center;gap:4px}
+.language-switch button{border:1px solid transparent;background:transparent;color:#82776a;padding:6px 9px;font:9px 'DM Mono';cursor:pointer;border-radius:2px}
+.language-switch button.active{background:#292a24;color:#f5f0e7;border-color:#292a24}
+.jasmine-seal{position:absolute;z-index:3;left:9%;bottom:13%;width:94px;display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(-8deg);filter:drop-shadow(0 5px 9px #62432d22)}
+.jasmine-seal svg{width:62px;height:62px}
+.jasmine-seal span{font:6px 'DM Mono';letter-spacing:.16em;color:#76533f;white-space:nowrap}
+.site-ar{font-family:'DM Sans',Arial,sans-serif}
+.site-ar .welcome-bar,.site-ar .announcement{letter-spacing:0}
+.site-ar .hero-copy,.site-ar .section-head,.site-ar .market-title-row,.site-ar .market-card-body,.site-ar .manifesto-inner,.site-ar .services,.site-ar .contact-inner{text-align:right}
+.site-ar .eyebrow{letter-spacing:0}
+.site-ar .hero-actions,.site-ar .manifesto-bottom{flex-direction:row-reverse}
+.site-ar .hero-index,.site-ar .product-spec,.site-ar .market-product-heading,.site-ar .finish-row{direction:rtl}
+.site-ar .category-copy{align-items:flex-start}
+.site-ar .category-no{letter-spacing:0}
+.site-ar .category-arrow{right:auto;left:18px}
+.site-ar .product-index{left:auto;right:16px}
+.site-ar .product-badge{right:auto;left:14px}
+.site-ar .art-caption{left:auto;right:16px}
+.site-ar .market-add{flex-direction:row-reverse}
+.site-ar .service{direction:rtl;grid-template-columns:30px 50px 1fr 55px}
+.site-ar .service-no{grid-column:4}
+.site-ar .service-arrow{grid-column:1}
+.site-ar .service>svg:not(.service-arrow){grid-column:3}
+.site-ar .service>div{grid-column:2}
+.site-ar .finish-options{direction:rtl}
+.site-ar .jasmine-seal{left:auto;right:9%}
+@media(max-width:800px){.welcome-bar{padding:5px 18px}.welcome-left{font-size:8px}.tn-flag{width:26px;height:18px}.jasmine-seal{width:75px}.jasmine-seal svg{width:50px;height:50px}.jasmine-seal span{font-size:5px}}
+@media(max-width:420px){.welcome-bar{min-height:39px;padding:4px 12px}.welcome-left{gap:7px;font-size:7px}.language-switch button{padding:5px 6px;font-size:8px}.jasmine-seal{bottom:10%;}}
