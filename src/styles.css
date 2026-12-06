@@ -146,3 +146,58 @@
 .site-ar .quote-result-top,.site-ar .quote-numbers{direction:rtl}
 @media(max-width:800px){.smart-quote{grid-template-columns:1fr;padding:25px;gap:17px}.quote-result,.quote-footnote{grid-column:1}.quote-footnote{margin:0}.quote-intro p{max-width:none}}
 @media(max-width:480px){.smart-quote{padding:19px;margin-top:28px}.quote-controls{grid-template-columns:1fr 1fr;gap:10px}.quote-controls label:last-of-type{grid-column:1/-1}.quote-numbers{gap:5px}.quote-numbers strong{font-size:17px}.quote-result{padding:17px}}
+
+
+/* Visual theme selector — preference is saved locally on this device/browser */
+.welcome-controls{display:flex;align-items:center;gap:12px}
+.theme-switch{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.theme-switch button{border:1px solid transparent;background:transparent;color:#82776a;padding:6px 8px;font:8px 'DM Mono';cursor:pointer;border-radius:2px}
+.theme-switch button.active{background:#b86b4c;color:#fffaf3;border-color:#b86b4c}
+.site-root{transition:background-color .3s,color .3s}
+.theme-minimalist{background:#fafafa;color:#202020}
+.theme-minimalist .welcome-bar,.theme-minimalist .announcement{background:#f0f0f0;color:#343434}
+.theme-minimalist .nav,.theme-minimalist .service-list,.theme-minimalist .service{border-color:#dedede}
+.theme-minimalist .hero-art{filter:grayscale(1);background:#f1f1f1}
+.theme-minimalist .art-disc,.theme-minimalist .art-ribbon,.theme-minimalist .art-stone{filter:grayscale(1)}
+.theme-minimalist .category-card{background:#f0f0f0;color:#202020;box-shadow:none;border:1px solid #e1e1e1}
+.theme-minimalist .marketplace-section,.theme-minimalist .market-art,.theme-minimalist .market-card{background:#f5f5f5}
+.theme-minimalist .market-art.tone-0,.theme-minimalist .market-art.tone-1,.theme-minimalist .market-art.tone-2,.theme-minimalist .market-art.tone-3,.theme-minimalist .market-art.tone-4,.theme-minimalist .market-art.tone-5{background:#ececec}
+.theme-minimalist .manifesto{background:#f1f1f1;color:#222}
+.theme-minimalist .manifesto-bottom p{color:#666}
+.theme-minimalist .contact{background:#252525}
+.theme-minimalist .contact h2 em,.theme-minimalist .manifesto h2 em{color:#999}
+.theme-minimalist .smart-quote,.theme-minimalist .quote-result{background:#f3f3f3;border-color:#d5d5d5}
+.theme-minimalist .button.dark{background:#222;color:#fff}
+.theme-minimalist .category-card,.theme-minimalist .market-card{border-radius:0}
+.theme-abstract{background:#f2eafa;color:#282039}
+.theme-abstract .welcome-bar{background:#e4d5f4;color:#39264e}
+.theme-abstract .announcement,.theme-abstract .manifesto{background:#33204c;color:#fff5ff}
+.theme-abstract .hero-art{background:linear-gradient(135deg,#f0b6d5,#b6c6f6 52%,#f7d28b)}
+.theme-abstract .art-disc{background:linear-gradient(135deg,#f6a4ca,#a58af0)}
+.theme-abstract .art-ribbon{background:linear-gradient(135deg,#f6d36d,#ed7aa8)}
+.theme-abstract .art-stone{background:linear-gradient(135deg,#8b75d8,#ef9cc8)}
+.theme-abstract .category-card{border-radius:28px;background:linear-gradient(145deg,#ead7f7,#f8d9e8)}
+.theme-abstract .marketplace-section{background:#eee4f5}
+.theme-abstract .market-card{border-radius:18px;overflow:hidden}
+.theme-abstract .market-art{background:linear-gradient(145deg,#f2d6ec,#d9d9f7)}
+.theme-abstract .contact{background:linear-gradient(120deg,#814bb0,#c25e91)}
+.theme-abstract .smart-quote{border-radius:22px;background:#fff8ff;border-color:#d7c1e9}
+.theme-abstract .button.dark{background:#4c3270}
+.theme-natural{background:#f1f2e8;color:#303d30}
+.theme-natural .welcome-bar{background:#e0e6d5;color:#40533e}
+.theme-natural .announcement,.theme-natural .manifesto{background:#344b3a;color:#f3f0df}
+.theme-natural .hero-art{background:linear-gradient(145deg,#dce6cf,#b8c7a5)}
+.theme-natural .art-disc{background:linear-gradient(135deg,#b6c99d,#6d8a65)}
+.theme-natural .art-ribbon{background:#d7ad79}
+.theme-natural .art-stone{background:#8b9d79}
+.theme-natural .category-card{border-radius:18px;background:#dce5d3;color:#354737}
+.theme-natural .marketplace-section{background:#e8ecdf}
+.theme-natural .market-card{border-radius:14px;overflow:hidden;background:#f7f7ee}
+.theme-natural .market-art{background:#dce5d3}
+.theme-natural .manifesto h2 em{color:#b9cda8}
+.theme-natural .contact{background:#718767}
+.theme-natural .smart-quote{background:#f7f7ee;border-color:#c9d3c1}
+.theme-natural .button.dark{background:#344b3a}
+.theme-natural .category-card,.theme-natural .market-card{box-shadow:0 8px 22px #344b3a12}
+@media(max-width:800px){.welcome-bar{align-items:flex-start;gap:7px;flex-wrap:wrap}.welcome-controls{width:100%;justify-content:space-between}.theme-switch{max-width:100%;overflow-x:auto}.theme-switch button{padding:5px 7px;font-size:7px}}
+@media(max-width:420px){.welcome-controls{gap:5px}.theme-switch{gap:1px}.theme-switch button{padding:5px 5px;font-size:7px}}
