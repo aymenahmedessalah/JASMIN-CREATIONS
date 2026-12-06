@@ -99,7 +99,7 @@ function App() {
   const [quoteQty,setQuoteQty] = useState<number>(1)
   const [quoteFinish,setQuoteFinish] = useState('Brut')
   const [customerOffer,setCustomerOffer] = useState('')
-  const [quoteResult,setQuoteResult] = useState<{unit:number;total:number;minUnit:number;margin:number;personalProfit:number;projectProfit:number;message:string;status:'none'|'accepted'|'counter'}|null>(null)
+  const [quoteResult,setQuoteResult] = useState<{unit:number;total:number;minUnit:number;margin:number;productionCost:number;grossProfit:number;message:string;status:'none'|'accepted'|'counter'}|null>(null)
   const activeCategory = localCategories[categories.findIndex(c=>c.title===active)]
   const visibleProducts = useMemo(()=>products.filter(p=>p.category===active),[active])
   const priceFor=(p:Product)=>p.price+(finishes.find(f=>f.name===(finish[p.id]||'Brut'))?.extra||0)
@@ -116,12 +116,15 @@ function App() {
     const plasticCost=estimatedGrams/1000*materialRate;
     const electricityCost=0.12*estimatedPrintHours*0.32; // 120 W average, 0.32 DT/kWh
     const printerAmortization=estimatedPrintHours*0.65; // DT per print hour
-    const personalWork=2.0; // preparation, handling and quality check per piece
+    const printHandlingLabour=2.0; // labour allowance per piece: preparation, printer handling and quality control
+    const finishingLabour=quoteFinish==='Final'?4:quoteFinish==='Semi-lisse'?2:0.5; // labour allowance by finish
+    const designLabour=3/qty; // design/preparation allowance distributed across the batch
     const projectOverhead=1.5; // packaging, maintenance and operating overhead per piece
-    const setupCost=3/qty; // order preparation, distributed across the batch
-    const unitCost=plasticCost+electricityCost+printerAmortization+finishCost+personalWork+projectOverhead+setupCost;
+    const setupCost=1.5/qty; // order setup, distributed across the batch
+    // ALL labour is a production cost, including the owner's time today or an employee's wage in future.
+    const unitCost=plasticCost+electricityCost+printerAmortization+finishCost+printHandlingLabour+finishingLabour+designLabour+projectOverhead+setupCost;
     const margin=Math.max(70,75-Math.floor(qty/3));
-    const minUnit=unitCost/(1-margin/100);
+    const minUnit=unitCost/(1-margin/100); // 75% gross margin means costs are 25% of the final selling price
     const suggested=Math.ceil(minUnit*100)/100;
     const offer=Number(customerOffer);
     const validOffer=customerOffer.trim()!==''&&Number.isFinite(offer)&&offer>0;
@@ -133,7 +136,7 @@ function App() {
       ? ({en:'You are close. I can offer the best price shown below for this quantity and finish. Adding 3 more pieces may unlock another 1% margin adjustment.',fr:'Vous êtes proche. Voici notre meilleure offre pour cette quantité et cette finition. 3 pièces supplémentaires peuvent débloquer 1 point de marge en plus.',ar:'قريب برشا! هذا أفضل سعر نجموا نقدموه للكمية والتشطيب هاذم. إضافة 3 قطع أخرى تنجم تنقصلك نقطة مئوية إضافية.'}[lang])
       : ({en:'A fair price, calculated for your quantity and selected finish. Increase the quantity to unlock better batch pricing.',fr:'Un prix juste, calculé selon la quantité et la finition choisies. Augmentez la quantité pour profiter du tarif dégressif.',ar:'سعر محسوب حسب الكمية والتشطيب. زيد في الكمية باش تتحصل على سعر أفضل للدفعة.'}[lang]);
     const grossProfit=Math.max(0,(unit-unitCost)*qty);
-    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,personalProfit:grossProfit*0.5,projectProfit:grossProfit*0.5,message,status:accepted?'accepted':validOffer?'counter':'none'});
+    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,productionCost:unitCost*qty,grossProfit,message,status:accepted?'accepted':validOffer?'counter':'none'});
   }
   const addQuoteToEnquiry=()=>{
     const p=products.find(x=>x.id===quoteProduct)!;
