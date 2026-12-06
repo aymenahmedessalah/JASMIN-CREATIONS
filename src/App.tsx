@@ -21,7 +21,7 @@ function App() {
   return <main>
     <div className="announcement"><span>INDEPENDENT CREATIVE STUDIO · TUNISIA</span><span>ART / DESIGN / ENGINEERING</span></div>
     <header className="nav wrap">
-      <a className="brand" href="#top">JASMIN<span>®</span><small>CREATIONS</small></a>
+      <a className="brand" href="#top" aria-label="Jasmin Creations home"><img src="/jasmin-creations-logo.svg" alt="Jasmin Creations — Imagine, Design, Create" /></a>
       <nav className={menu?'open':''}><a onClick={()=>setMenu(false)} href="#categories">Collections</a><a onClick={()=>setMenu(false)} href="#studio">The studio</a><a onClick={()=>setMenu(false)} href="#services">Services</a><a onClick={()=>setMenu(false)} href="#cad-library">CAD Library</a><a onClick={()=>setMenu(false)} href="#contact">Contact</a></nav>
       <button className="bag" onClick={()=>document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}><ShoppingBag size={16}/><span>Enquiry ({bag})</span></button>
       <button className="mobile-menu" aria-label="Toggle menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
@@ -69,7 +69,7 @@ function App() {
       </div>
     </section>
     <section className="contact" id="contact"><div className="wrap contact-inner"><div className="eyebrow light">04 / START A CONVERSATION</div><h2>Have a good<br/><em>idea?</em></h2><p>Tell us what you're imagining. The first step is a simple hello.</p><a className="button cream" href="mailto:hello@jasmincreations.tn?subject=Hello%20Jasmin%20Creations">Get in touch <ArrowUpRight size={16}/></a><span className="contact-orbit"/></div></section>
-    <footer className="footer wrap"><a className="brand" href="#top">JASMIN<span>®</span><small>CREATIONS</small></a><span>© 2026 JASMIN CREATIONS</span><span>MADE WITH CURIOSITY · TUNISIA</span><a href="#top">BACK TO TOP ↑</a></footer>
+    <footer className="footer wrap"><a className="brand" href="#top" aria-label="Jasmin Creations home"><img src="/jasmin-creations-logo.svg" alt="Jasmin Creations — Imagine, Design, Create" /></a><span>© 2026 JASMIN CREATIONS</span><span>MADE WITH CURIOSITY · TUNISIA</span><a href="#top">BACK TO TOP ↑</a></footer>
   </main>
 }
 export default App
