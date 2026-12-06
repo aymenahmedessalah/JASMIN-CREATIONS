@@ -132,7 +132,8 @@ function App() {
       : validOffer
       ? ({en:'You are close. I can offer the best price shown below for this quantity and finish. Adding 3 more pieces may unlock another 1% margin adjustment.',fr:'Vous êtes proche. Voici notre meilleure offre pour cette quantité et cette finition. 3 pièces supplémentaires peuvent débloquer 1 point de marge en plus.',ar:'قريب برشا! هذا أفضل سعر نجموا نقدموه للكمية والتشطيب هاذم. إضافة 3 قطع أخرى تنجم تنقصلك نقطة مئوية إضافية.'}[lang])
       : ({en:'A fair price, calculated for your quantity and selected finish. Increase the quantity to unlock better batch pricing.',fr:'Un prix juste, calculé selon la quantité et la finition choisies. Augmentez la quantité pour profiter du tarif dégressif.',ar:'سعر محسوب حسب الكمية والتشطيب. زيد في الكمية باش تتحصل على سعر أفضل للدفعة.'}[lang]);
-    const grossProfit=Math.max(0,(unit-unitCost)*qty);\n    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,personalProfit:grossProfit*0.5,projectProfit:grossProfit*0.5,message,status:accepted?'accepted':validOffer?'counter':'none'});
+    const grossProfit=Math.max(0,(unit-unitCost)*qty);
+    setQuoteResult({unit,total:unit*qty,minUnit:Math.ceil(minUnit*100)/100,margin,personalProfit:grossProfit*0.5,projectProfit:grossProfit*0.5,message,status:accepted?'accepted':validOffer?'counter':'none'});
   }
   const addQuoteToEnquiry=()=>{
     const p=products.find(x=>x.id===quoteProduct)!;
