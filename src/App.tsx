@@ -83,6 +83,7 @@ function App() {
   const [lang,setLang] = useState<Language>('en')
   const t=ui[lang]
   const rtl=lang==='ar'
+  const localCategories=categories.map((c,i)=>({...c,title:({en:['Decoration Art','Home Tools','Lifestyle Gadgets','Toys','Automotive Parts','Technical Product Parts','Custom Printing','CAD Library'],fr:['Art décoratif','Accessoires maison','Gadgets & lifestyle','Jouets','Accessoires auto','Pièces techniques','Impression personnalisée','Bibliothèque CAO'],ar:['فن الديكور','أدوات منزلية','إكسسوارات ذكية','ألعاب','قطع وإكسسوارات السيارات','قطع تقنية','طباعة حسب الطلب','مكتبة CAD']} as Record<Language,string[]>)[lang][i],sub:({en:['Sculptural objects · Wall art · Statement pieces','Useful objects for everyday living','Clever accessories for work and life','Playful forms, figures and creative kits','Accessories, organizers and selected replacement parts','Functional components and engineering solutions','Bring your own file, sketch or idea to life','Digital models · Printable files · Design assets'],fr:['Objets sculpturaux · Art mural · Pièces fortes','Objets utiles au quotidien','Accessoires ingénieux pour le travail et la vie','Formes ludiques et kits créatifs','Accessoires et pièces de remplacement','Composants fonctionnels et solutions techniques','Donnez vie à votre fichier ou croquis','Modèles numériques et fichiers imprimables'],ar:['قطع فنية ومنحوتات وديكور جداري','أدوات عملية للاستعمال اليومي','إكسسوارات ذكية للعمل والحياة','ألعاب ومجسمات ومجموعات تركيب','إكسسوارات وقطع بديلة للسيارات','مكونات وظيفية وحلول هندسية','حوّل ملفك أو رسمك إلى منتج','نماذج رقمية وملفات قابلة للطباعة']} as Record<Language,string[]>)[lang][i]}))
   const [bag,setBag] = useState<string[]>([])
   const [active,setActive] = useState('Decoration Art')
   const [finish,setFinish] = useState<Record<number,string>>({})
@@ -121,7 +122,7 @@ function App() {
     <div className="ticker"><div>CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b> CREATE WITH PURPOSE <b>✳</b> THINK IN FORM <b>✳</b> MAKE IT REAL <b>✳</b></div></div>
     <section className="section wrap collections" id="categories">
       <div className="section-head"><div><div className="eyebrow">01 / EXPLORE THE CATEGORIES</div><h2>{t.find}<br/><em>{t.find2}</em></h2></div><p>Explore our collections and discover original objects, useful tools and engineered parts — designed to be made real.</p></div>
-      <div className="category-grid">{categories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>selectCategory(c.title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
+      <div className="category-grid">{categories.map((c,i)=><motion.button type="button" key={c.title} className={'category-card '+c.tone} onClick={()=>selectCategory(categories[i].title)} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045}}>
         <span className="category-no">{c.number} / COLLECTION</span><span className="category-mark">{c.mark}</span><c.icon className="category-icon" size={24} strokeWidth={1.35}/>
         <span className="category-copy"><strong>{c.title}</strong><small>{c.sub}</small></span><span className="category-arrow"><ArrowUpRight size={18}/></span>
       </motion.button>)}</div>
